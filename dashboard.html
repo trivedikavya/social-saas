@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>CreatorScale Dashboard</title>
+  <title>Dashboard | CreatorScale</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -11,50 +12,101 @@
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: { extend: { colors: { brand: '#6366f1', dark: '#0f172a', surface: '#1e293b' } } }
+      theme: {
+        extend: {
+          colors: {
+            brand: '#6366f1',
+            dark: '#0f172a',
+            surface: '#1e293b',
+            lightBg: '#f3f4f6'
+          }
+        }
+      }
     }
   </script>
 </head>
-<body class="bg-dark text-white min-h-screen flex">
+<body class="bg-lightBg dark:bg-dark text-slate-800 dark:text-white min-h-screen flex transition-colors duration-300">
 
-  <aside class="w-64 bg-surface border-r border-gray-800 hidden md:flex flex-col p-6">
-    <h2 class="text-2xl font-bold text-brand mb-10">CreatorScale</h2>
+  <aside class="w-72 bg-white dark:bg-surface border-r border-gray-200 dark:border-gray-800 hidden md:flex flex-col p-6 shadow-lg z-20">
+    <div class="flex items-center gap-3 mb-10 text-brand">
+       <div class="p-2 bg-brand/10 rounded-lg">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+       </div>
+       <h2 class="text-2xl font-bold tracking-tight">CreatorScale</h2>
+    </div>
+    
     <nav class="space-y-2 flex-1">
-      <a href="#" class="block py-2 px-4 bg-brand/10 text-brand rounded-lg">Overview</a>
-      <a href="index.html" class="block py-2 px-4 text-gray-400 hover:text-white transition">Settings</a>
+      <a href="#" class="flex items-center gap-3 py-3 px-4 bg-brand/10 text-brand rounded-xl font-medium transition-all">
+        <span>📊</span> Overview
+      </a>
+      <a href="index.html" class="flex items-center gap-3 py-3 px-4 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-all">
+        <span>⚙️</span> Settings
+      </a>
     </nav>
-    <div class="mt-auto pt-6 border-t border-gray-700">
-        <button onclick="exportPDF()" class="w-full py-2 border border-gray-600 rounded text-sm hover:bg-gray-700 transition">📄 Export Report</button>
+    <div class="mt-auto pt-6 border-t border-gray-200 dark:border-gray-700">
+        <button onclick="exportPDF()" class="w-full flex justify-center items-center gap-2 py-2.5 bg-white dark:bg-dark border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition shadow-sm">
+          <span>📥</span> Export Report
+        </button>
     </div>
   </aside>
 
-  <main class="flex-1 p-8 overflow-y-auto">
-    <header class="flex justify-between items-center mb-8">
-      <div>
-        <h1 class="text-2xl font-bold">Dashboard Overview</h1>
-        <p class="text-gray-400 text-sm">Welcome back, here's your growth summary.</p>
-      </div>
-      <button onclick="location.reload()" class="p-2 bg-surface rounded-full hover:bg-gray-700 transition">🔄</button>
-    </header>
+  <main class="flex-1 p-8 overflow-y-auto relative h-screen">
+    <div class="max-w-7xl mx-auto">
+      
+      <header class="flex justify-between items-center mb-8">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Dashboard</h1>
+          <p class="text-slate-500 dark:text-gray-400 mt-1">Real-time developer impact tracking</p>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="toggleTheme()" class="p-2.5 bg-white dark:bg-surface border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">🌓</button>
+          <button onclick="location.reload()" class="p-2.5 bg-white dark:bg-surface border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">🔄</button>
+        </div>
+      </header>
 
-    <div id="cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div id="hero-score" class="mb-10 p-8 rounded-3xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-2xl flex items-center justify-between relative overflow-hidden hidden">
+        <div class="relative z-10">
+            <p class="text-indigo-200 font-medium mb-1 uppercase tracking-wider text-sm">Your Developer Impact Score</p>
+            <h2 class="text-6xl font-black" id="dev-score-value">0</h2>
+            <p class="text-indigo-100 mt-2 text-sm opacity-90">Calculated from stars, reputation, and packages.</p>
+        </div>
+        <div class="relative z-10 text-right">
+            <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20">
+                <span class="block text-3xl">🏆</span>
+                <span class="text-sm font-bold block mt-1">Top 5%</span>
+            </div>
+        </div>
+        <div class="absolute right-0 top-0 w-64 h-64 bg-white opacity-10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2"></div>
       </div>
 
-    <div class="bg-surface p-6 rounded-xl border border-gray-800 shadow-xl">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-lg">Growth History</h3>
-        <select id="chartFilter" class="bg-dark border border-gray-700 rounded px-3 py-1 text-sm">
-          <option value="github">GitHub</option>
-          <option value="youtube">YouTube</option>
-        </select>
+      <div id="cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+         </div>
+
+      <div class="bg-white dark:bg-surface p-8 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+          <div>
+            <h3 class="font-bold text-xl text-slate-900 dark:text-white">Growth Trends</h3>
+            <p class="text-sm text-slate-500 dark:text-gray-400">7-Day performance history</p>
+          </div>
+          <div class="relative">
+            <select id="chartFilter" class="appearance-none bg-gray-50 dark:bg-dark border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-brand cursor-pointer font-medium text-slate-700 dark:text-gray-300">
+              <option value="github">GitHub Followers</option>
+              <option value="stackoverflow">SO Reputation</option>
+              <option value="npm">NPM Packages</option>
+              <option value="devto">Dev.to Articles</option>
+            </select>
+          </div>
+        </div>
+        <div class="h-[350px] w-full relative">
+          <canvas id="chart"></canvas>
+        </div>
       </div>
-      <div class="h-80 w-full">
-        <canvas id="chart"></canvas>
-      </div>
+      
     </div>
   </main>
 
   <script type="module" src="assets/js/dashboard.js"></script>
+  <script src="assets/js/theme.js"></script>
   <script src="assets/js/export.js"></script>
 </body>
 </html>
